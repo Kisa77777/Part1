@@ -7,9 +7,81 @@ namespace OOP3_Lab
 {
     public partial class Form1 : Form
     {
+        private MyStorage storage = new MyStorage();
         public Form1()
         {
             InitializeComponent();
+            DoubleBuffered = true;
+            Paint += Form1_Paint;
+            MouseClick += Form1_MouseClick;
+            KeyDown += Form1_KeyDown;
+        }
+        private void Form1_Paint(object? sender, PaintEventArgs e)
+        {
+            for (int i = 0; i < storage.GetCount(); i++)
+            {
+                storage.GetObject(i).Draw(e.Graphics);
+            }
+        }
+        private void Form1_MouseClick(object? sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left)
+                return;
+
+            bool ctrlPressed = (Control.ModifierKeys & Keys.Control) == Keys.Control;
+            bool circleFound = false;
+
+            for (int i = storage.GetCount() - 1; i >= 0; i--)
+            {
+                CCircle circle = storage.GetObject(i);
+
+                if (circle.Contains(e.Location))
+                {
+                    circleFound = true;
+
+                    if (ctrlPressed)
+                    {
+                        circle.ToggleSelection();
+                    }
+                    else
+                    {
+                        for (int j = 0; j < storage.GetCount(); j++)
+                            storage.GetObject(j).SetSelected(false);
+
+                        circle.SetSelected(true);
+                    }
+
+                    break;
+                }
+            }
+
+            if (!circleFound)
+            {
+                if (!ctrlPressed)
+                {
+                    for (int i = 0; i < storage.GetCount(); i++)
+                        storage.GetObject(i).SetSelected(false);
+                }
+
+                CCircle circle = new CCircle(e.X, e.Y);
+                circle.SetSelected(true);
+                storage.Add(circle);
+            }
+
+            Invalidate();
+        }
+        private void Form1_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Delete)
+            {
+                for (int i = storage.GetCount() - 1; i >= 0; i--)
+                {
+                    if (storage.GetObject(i).IsSelected())
+                        storage.RemoveAt(i);
+                }
+
+                Invalidate();
+            }
         }
     }
     class CCircle
