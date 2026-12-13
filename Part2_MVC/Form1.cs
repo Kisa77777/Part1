@@ -4,6 +4,7 @@ namespace Part2_MVC
     {
         private Model model = new Model();
         private bool updating = false;
+        private int updateCount = 0;
         public Form1()
         {
             InitializeComponent();
@@ -29,7 +30,6 @@ namespace Part2_MVC
             trackBarA.ValueChanged += trackBarA_Scroll;
             trackBarB.ValueChanged += trackBarB_Scroll;
             trackBarC.ValueChanged += trackBarC_Scroll;
-            numericB.Leave += numericB_Leave;
             textBoxB.Leave += textBoxB_Leave;
             textBoxA.Leave += textBoxA_Leave;
             textBoxC.Leave += textBoxC_Leave;
@@ -55,6 +55,8 @@ namespace Part2_MVC
             trackBarC.Value = model.C;
 
             updating = false;
+            updateCount++;
+            this.Text = $"MVC — Работа с числами. Обновлений: {updateCount}";
         }
         private void numericA_ValueChanged(object? sender, EventArgs e)
         {
@@ -94,31 +96,27 @@ namespace Part2_MVC
             if (!updating)
                 model.SetC(trackBarC.Value);
         }
-        private void numericB_Leave(object? sender, EventArgs e)
-        {
-            UpdateControls();
-        }
         private void textBoxB_Leave(object? sender, EventArgs e)
         {
             if (int.TryParse(textBoxB.Text, out int value))
                 model.SetB(value);
-
-            UpdateControls();
+            else
+                UpdateControls();
         }
         private void textBoxA_Leave(object? sender, EventArgs e)
         {
             if (int.TryParse(textBoxA.Text, out int value))
                 model.SetA(value);
-
-            UpdateControls();
+            else
+                UpdateControls();
         }
 
         private void textBoxC_Leave(object? sender, EventArgs e)
         {
             if (int.TryParse(textBoxC.Text, out int value))
                 model.SetC(value);
-
-            UpdateControls();
+            else
+                UpdateControls();
         }
     }
     class Model
