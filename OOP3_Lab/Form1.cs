@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+
 namespace OOP3_Lab
 {
     public partial class Form1 : Form
@@ -6,5 +11,12 @@ namespace OOP3_Lab
         {
             InitializeComponent();
         }
+    }
+    class CCircle
+    {
+    }
+
+    class MyStorage
+    {
     }
 }
