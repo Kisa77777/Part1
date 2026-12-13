@@ -11,7 +11,10 @@ namespace Part2_MVC
     {
         public const int MinValue = 0;
         public const int MaxValue = 100;
-
+        private static readonly string filePath = System.IO.Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "Part2_MVC",
+        "values.txt");
         private int a = 20;
         private int b = 40;
         private int c = 60;
@@ -48,6 +51,8 @@ namespace Part2_MVC
             b = newB;
             c = newC;
 
+            Save();
+
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
@@ -59,6 +64,8 @@ namespace Part2_MVC
                 return;
 
             b = value;
+
+            Save();
 
             Changed?.Invoke(this, EventArgs.Empty);
         }
@@ -77,6 +84,49 @@ namespace Part2_MVC
             a = newA;
             b = newB;
             c = newC;
+
+            Save();
+
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+        public void Save()
+        {
+            string folder = System.IO.Path.GetDirectoryName(filePath)!;
+            System.IO.Directory.CreateDirectory(folder);
+
+            System.IO.File.WriteAllLines(filePath, new string[]
+            {
+        a.ToString(),
+        b.ToString(),
+        c.ToString()
+            });
+        }
+        public void Load()
+        {
+            if (System.IO.File.Exists(filePath))
+            {
+                string[] values = System.IO.File.ReadAllLines(filePath);
+
+                if (values.Length == 3 &&
+                    int.TryParse(values[0], out int loadedA) &&
+                    int.TryParse(values[1], out int loadedB) &&
+                    int.TryParse(values[2], out int loadedC) &&
+                    loadedA >= MinValue && loadedC <= MaxValue &&
+                    loadedA <= loadedB && loadedB <= loadedC)
+                {
+                    a = loadedA;
+                    b = loadedB;
+                    c = loadedC;
+                }
+                else
+                {
+                    Save();
+                }
+            }
+            else
+            {
+                Save();
+            }
 
             Changed?.Invoke(this, EventArgs.Empty);
         }
