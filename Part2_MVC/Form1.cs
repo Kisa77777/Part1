@@ -2,9 +2,35 @@ namespace Part2_MVC
 {
     public partial class Form1 : Form
     {
+        private Model model = new Model();
+        private bool updating = false;
         public Form1()
         {
             InitializeComponent();
+            model.Changed += Model_Changed;
+            model.Load();
+        }
+        private void Model_Changed(object? sender, EventArgs e)
+        {
+            UpdateControls();
+        }
+        private void UpdateControls()
+        {
+            updating = true;
+
+            textBoxA.Text = model.A.ToString();
+            textBoxB.Text = model.B.ToString();
+            textBoxC.Text = model.C.ToString();
+
+            numericA.Value = model.A;
+            numericB.Value = model.B;
+            numericC.Value = model.C;
+
+            trackBarA.Value = model.A;
+            trackBarB.Value = model.B;
+            trackBarC.Value = model.C;
+
+            updating = false;
         }
     }
     class Model
