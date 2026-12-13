@@ -66,5 +66,26 @@ namespace OOP3_Lab
 
     class MyStorage
     {
+        private List<CCircle> circles = new List<CCircle>();
+
+        public int GetCount()
+        {
+            return circles.Count;
+        }
+
+        public void Add(CCircle circle)
+        {
+            circles.Add(circle);
+        }
+
+        public CCircle GetObject(int index)
+        {
+            return circles[index];
+        }
+
+        public void RemoveAt(int index)
+        {
+            circles.RemoveAt(index);
+        }
     }
 }
