@@ -7,8 +7,32 @@ namespace Part2_MVC
         public Form1()
         {
             InitializeComponent();
+            numericA.Minimum = Model.MinValue;
+            numericA.Maximum = Model.MaxValue;
+            numericB.Minimum = Model.MinValue;
+            numericB.Maximum = Model.MaxValue;
+            numericC.Minimum = Model.MinValue;
+            numericC.Maximum = Model.MaxValue;
+
+            trackBarA.Minimum = Model.MinValue;
+            trackBarA.Maximum = Model.MaxValue;
+            trackBarB.Minimum = Model.MinValue;
+            trackBarB.Maximum = Model.MaxValue;
+            trackBarC.Minimum = Model.MinValue;
+            trackBarC.Maximum = Model.MaxValue;
             model.Changed += Model_Changed;
             model.Load();
+            numericA.ValueChanged += numericA_ValueChanged;
+            numericB.ValueChanged += numericB_ValueChanged;
+            numericC.ValueChanged += numericC_ValueChanged;
+
+            trackBarA.ValueChanged += trackBarA_Scroll;
+            trackBarB.ValueChanged += trackBarB_Scroll;
+            trackBarC.ValueChanged += trackBarC_Scroll;
+            numericB.Leave += numericB_Leave;
+            textBoxB.Leave += textBoxB_Leave;
+            textBoxA.Leave += textBoxA_Leave;
+            textBoxC.Leave += textBoxC_Leave;
         }
         private void Model_Changed(object? sender, EventArgs e)
         {
@@ -31,6 +55,70 @@ namespace Part2_MVC
             trackBarC.Value = model.C;
 
             updating = false;
+        }
+        private void numericA_ValueChanged(object? sender, EventArgs e)
+        {
+            if (!updating)
+                model.SetA((int)numericA.Value);
+        }
+
+        private void numericB_ValueChanged(object? sender, EventArgs e)
+        {
+            if (!updating)
+            {
+                model.SetB((int)numericB.Value);
+                numericB.Value = model.B;
+            }
+        }
+    
+        private void numericC_ValueChanged(object? sender, EventArgs e)
+        {
+            if (!updating)
+                model.SetC((int)numericC.Value);
+        }
+
+        private void trackBarA_Scroll(object? sender, EventArgs e)
+        {
+            if (!updating)
+                model.SetA(trackBarA.Value);
+        }
+
+        private void trackBarB_Scroll(object? sender, EventArgs e)
+        {
+            if (!updating)
+                model.SetB(trackBarB.Value);
+        }
+
+        private void trackBarC_Scroll(object? sender, EventArgs e)
+        {
+            if (!updating)
+                model.SetC(trackBarC.Value);
+        }
+        private void numericB_Leave(object? sender, EventArgs e)
+        {
+            UpdateControls();
+        }
+        private void textBoxB_Leave(object? sender, EventArgs e)
+        {
+            if (int.TryParse(textBoxB.Text, out int value))
+                model.SetB(value);
+
+            UpdateControls();
+        }
+        private void textBoxA_Leave(object? sender, EventArgs e)
+        {
+            if (int.TryParse(textBoxA.Text, out int value))
+                model.SetA(value);
+
+            UpdateControls();
+        }
+
+        private void textBoxC_Leave(object? sender, EventArgs e)
+        {
+            if (int.TryParse(textBoxC.Text, out int value))
+                model.SetC(value);
+
+            UpdateControls();
         }
     }
     class Model
