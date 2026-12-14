@@ -1,10 +1,10 @@
-namespace Part2_MVC
+﻿namespace Part2_MVC
 {
     public partial class Form1 : Form
     {
-        private Model model = new Model();
-        private bool updating = false;
-        private int updateCount = 0;
+        private Model model = new Model(); // Объект модели, хранящий и обрабатывающий значения A, B и C
+        private bool updating = false; // Флаг, предотвращающий повторную обработку событий при программном обновлении элементов
+        private int updateCount = 0; // Счётчик обновлений элементов управления формы
         public Form1()
         {
             InitializeComponent();
@@ -34,11 +34,11 @@ namespace Part2_MVC
             textBoxA.Leave += textBoxA_Leave;
             textBoxC.Leave += textBoxC_Leave;
         }
-        private void Model_Changed(object? sender, EventArgs e)
+        private void Model_Changed(object? sender, EventArgs e) // Обрабатывает событие изменения модели и обновляет элементы управления формы
         {
-            UpdateControls();
+            UpdateControls(); // Синхронизирует текстовые поля, числовые поля и полосы прокрутки со значениями модели
         }
-        private void UpdateControls()
+        private void UpdateControls() // Обновляет все элементы управления в соответствии с текущими значениями модели
         {
             updating = true;
 
@@ -56,9 +56,9 @@ namespace Part2_MVC
 
             updating = false;
             updateCount++;
-            this.Text = $"MVC � ������ � �������. ����������: {updateCount}";
+            this.Text = $"MVC — Работа с числами. Обновлений: {updateCount}";
         }
-        private void numericA_ValueChanged(object? sender, EventArgs e)
+        private void numericA_ValueChanged(object? sender, EventArgs e) // Передаёт новое значение из NumericUpDown соответствующему методу модели
         {
             if (!updating)
                 model.SetA((int)numericA.Value);
@@ -69,61 +69,64 @@ namespace Part2_MVC
             if (!updating)
             {
                 model.SetB((int)numericB.Value);
+
+                updating = true;
                 numericB.Value = model.B;
+                updating = false;
             }
         }
-    
+
         private void numericC_ValueChanged(object? sender, EventArgs e)
         {
             if (!updating)
                 model.SetC((int)numericC.Value);
         }
 
-        private void trackBarA_Scroll(object? sender, EventArgs e)
+        private void trackBarA_Scroll(object? sender, EventArgs e) // Передаёт новое значение из TrackBar соответствующему методу модели
         {
             if (!updating)
                 model.SetA(trackBarA.Value);
         }
-
         private void trackBarB_Scroll(object? sender, EventArgs e)
         {
             if (!updating)
+            {
                 model.SetB(trackBarB.Value);
+                updating = true;
+                trackBarB.Value = model.B;
+                updating = false;
+            }
         }
-
         private void trackBarC_Scroll(object? sender, EventArgs e)
         {
             if (!updating)
                 model.SetC(trackBarC.Value);
         }
-        private void textBoxB_Leave(object? sender, EventArgs e)
+        private void textBoxB_Leave(object? sender, EventArgs e) // Проверяет введённое значение при потере фокуса и восстанавливает значение из модели
         {
             if (int.TryParse(textBoxB.Text, out int value))
                 model.SetB(value);
-            else
-                UpdateControls();
+            textBoxB.Text = model.B.ToString();
         }
         private void textBoxA_Leave(object? sender, EventArgs e)
         {
             if (int.TryParse(textBoxA.Text, out int value))
                 model.SetA(value);
-            else
-                UpdateControls();
+            textBoxA.Text = model.A.ToString();
         }
 
         private void textBoxC_Leave(object? sender, EventArgs e)
         {
             if (int.TryParse(textBoxC.Text, out int value))
                 model.SetC(value);
-            else
-                UpdateControls();
+            textBoxC.Text = model.C.ToString();
         }
     }
     class Model
     {
-        public const int MinValue = 0;
+        public const int MinValue = 0; // Определяют допустимый диапазон значений модели
         public const int MaxValue = 100;
-        private static readonly string filePath = System.IO.Path.Combine(
+        private static readonly string filePath = System.IO.Path.Combine( // Содержит путь к файлу для сохранения значений модели.
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "Part2_MVC",
         "values.txt");
@@ -146,9 +149,9 @@ namespace Part2_MVC
             get { return c; }
         }
 
-        public event EventHandler? Changed;
+        public event EventHandler? Changed; // Уведомляет форму об изменении данных модели
 
-        public void SetA(int value)
+        public void SetA(int value) // Изменяет A и при необходимости увеличивает B и C, сохраняя порядок A ≤ B ≤ C.
         {
             value = Math.Clamp(value, MinValue, MaxValue);
 
@@ -168,7 +171,7 @@ namespace Part2_MVC
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
-        public void SetB(int value)
+        public void SetB(int value) // Изменяет B в пределах текущих значений A и C.
         {
             value = Math.Clamp(value, a, c);
 
@@ -182,7 +185,7 @@ namespace Part2_MVC
             Changed?.Invoke(this, EventArgs.Empty);
         }
 
-        public void SetC(int value)
+        public void SetC(int value) // Изменяет C и при необходимости уменьшает B и A, сохраняя порядок A ≤ B ≤ C.
         {
             value = Math.Clamp(value, MinValue, MaxValue);
 
@@ -201,44 +204,52 @@ namespace Part2_MVC
 
             Changed?.Invoke(this, EventArgs.Empty);
         }
-        public void Save()
+        public void Save() // Сохраняет значения модели в бинарный файл
         {
             string folder = System.IO.Path.GetDirectoryName(filePath)!;
             System.IO.Directory.CreateDirectory(folder);
 
-            System.IO.File.WriteAllLines(filePath, new string[]
+            using (BinaryWriter writer = new BinaryWriter(
+                System.IO.File.Open(filePath, System.IO.FileMode.Create)))
             {
-        a.ToString(),
-        b.ToString(),
-        c.ToString()
-            });
+                writer.Write(a);
+                writer.Write(b);
+                writer.Write(c);
+            }
         }
-        public void Load()
+        public void Load() // Загружает значения из бинарного файла и проверяет их корректность
         {
+            bool valid = false;
             if (System.IO.File.Exists(filePath))
             {
-                string[] values = System.IO.File.ReadAllLines(filePath);
+                try
+                {
+                    using (System.IO.BinaryReader reader = new System.IO.BinaryReader(
+                        System.IO.File.Open(filePath, System.IO.FileMode.Open)))
+                    {
+                        int loadedA = reader.ReadInt32();
+                        int loadedB = reader.ReadInt32();
+                        int loadedC = reader.ReadInt32();
 
-                if (values.Length == 3 &&
-                    int.TryParse(values[0], out int loadedA) &&
-                    int.TryParse(values[1], out int loadedB) &&
-                    int.TryParse(values[2], out int loadedC) &&
-                    loadedA >= MinValue && loadedC <= MaxValue &&
-                    loadedA <= loadedB && loadedB <= loadedC)
-                {
-                    a = loadedA;
-                    b = loadedB;
-                    c = loadedC;
+                        if (reader.BaseStream.Position == reader.BaseStream.Length &&
+                            loadedA >= MinValue && loadedC <= MaxValue &&
+                            loadedA <= loadedB && loadedB <= loadedC)
+                        {
+                            a = loadedA;
+                            b = loadedB;
+                            c = loadedC;
+                            valid = true;
+                        }
+                    }
                 }
-                else
+                catch (System.IO.IOException)
                 {
-                    Save();
+                    valid = false;
                 }
             }
-            else
-            {
+
+            if (!valid)
                 Save();
-            }
 
             Changed?.Invoke(this, EventArgs.Empty);
         }

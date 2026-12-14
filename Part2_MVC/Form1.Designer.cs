@@ -40,6 +40,8 @@
             trackBarA = new TrackBar();
             trackBarB = new TrackBar();
             trackBarC = new TrackBar();
+            label1 = new Label();
+            label2 = new Label();
             ((System.ComponentModel.ISupportInitialize)numericA).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericB).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericC).BeginInit();
@@ -51,9 +53,10 @@
             // labelA
             // 
             labelA.BackColor = Color.MistyRose;
-            labelA.Location = new Point(178, 100);
+            labelA.Font = new Font("Segoe UI", 20F);
+            labelA.Location = new Point(170, 90);
             labelA.Name = "labelA";
-            labelA.Size = new Size(30, 30);
+            labelA.Size = new Size(40, 40);
             labelA.TabIndex = 0;
             labelA.Text = "A";
             labelA.TextAlign = ContentAlignment.MiddleCenter;
@@ -61,9 +64,10 @@
             // labelB
             // 
             labelB.BackColor = Color.PapayaWhip;
-            labelB.Location = new Point(386, 100);
+            labelB.Font = new Font("Segoe UI", 20F);
+            labelB.Location = new Point(386, 90);
             labelB.Name = "labelB";
-            labelB.Size = new Size(30, 30);
+            labelB.Size = new Size(40, 40);
             labelB.TabIndex = 1;
             labelB.Text = "B";
             labelB.TextAlign = ContentAlignment.MiddleCenter;
@@ -71,9 +75,10 @@
             // labelC
             // 
             labelC.BackColor = Color.PaleGreen;
-            labelC.Location = new Point(609, 100);
+            labelC.Font = new Font("Segoe UI", 20F);
+            labelC.Location = new Point(602, 90);
             labelC.Name = "labelC";
-            labelC.Size = new Size(30, 30);
+            labelC.Size = new Size(40, 40);
             labelC.TabIndex = 2;
             labelC.Text = "C";
             labelC.TextAlign = ContentAlignment.MiddleCenter;
@@ -159,11 +164,33 @@
             trackBarC.TabIndex = 11;
             trackBarC.Value = 60;
             // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 24F);
+            label1.Location = new Point(264, 85);
+            label1.Name = "label1";
+            label1.Size = new Size(64, 45);
+            label1.TabIndex = 12;
+            label1.Text = "<=";
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 24F);
+            label2.Location = new Point(476, 85);
+            label2.Name = "label2";
+            label2.Size = new Size(64, 45);
+            label2.TabIndex = 13;
+            label2.Text = "<=";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(784, 361);
+            Controls.Add(label2);
+            Controls.Add(label1);
             Controls.Add(trackBarC);
             Controls.Add(trackBarB);
             Controls.Add(trackBarA);
@@ -203,5 +230,7 @@
         private TrackBar trackBarA;
         private TrackBar trackBarB;
         private TrackBar trackBarC;
+        private Label label1;
+        private Label label2;
     }
 }
